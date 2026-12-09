@@ -1,12 +1,20 @@
+/* 色は WCAG AA（本文 4.5:1 以上）を目安に選んでいる */
 :root {
   color-scheme: light dark;
   font-family:
     system-ui, -apple-system, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
     'Yu Gothic UI', Meiryo, sans-serif;
-  line-height: 1.6;
+  line-height: 1.7;
   --fg: #1a1a1a;
-  --muted: #555;
+  --muted: #555555;
   --bg: #ffffff;
+  --surface: #f4f5f7;
+  --border: #c9ccd3;
+  --primary: #1d4ed8;
+  --primary-fg: #ffffff;
+  --danger: #b91c1c;
+  --focus: #1d4ed8;
+  --nav-height: 3.5rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -14,6 +22,12 @@
     --fg: #f2f2f2;
     --muted: #b8b8b8;
     --bg: #161616;
+    --surface: #222326;
+    --border: #4a4d55;
+    --primary: #93b4ff;
+    --primary-fg: #0b1a3a;
+    --danger: #ff9b9b;
+    --focus: #93b4ff;
   }
 }
 
@@ -29,12 +43,308 @@ body {
   background: var(--bg);
 }
 
-.app {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 1.5rem 1rem;
+a {
+  color: var(--primary);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+h1 {
+  font-size: 1.4rem;
+  line-height: 1.4;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .muted {
   color: var(--muted);
+}
+
+/* ---------- 全体の枠 ---------- */
+
+.layout {
+  min-height: 100dvh;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 0.6rem 1rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-title {
+  font-weight: 700;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.app-main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 1rem calc(var(--nav-height) + 2rem + env(safe-area-inset-bottom));
+}
+
+.bottom-nav {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.bottom-nav ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.bottom-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--nav-height);
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.bottom-nav a[aria-current='page'] {
+  font-weight: 700;
+  color: var(--primary);
+  box-shadow: inset 0 3px 0 var(--primary);
+}
+
+/* ---------- 部品 ---------- */
+
+.btn {
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  font: inherit;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  font-weight: 700;
+  color: var(--primary-fg);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.btn-danger {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: transparent;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  /* 16px 未満だと iPhone で入力時に拡大されるため */
+  font: inherit;
+  font-size: 1rem;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  resize: vertical;
+}
+
+.section-heading {
+  margin: 1.75rem 0 0.75rem;
+  font-size: 1rem;
+}
+
+.empty {
+  padding: 1rem;
+  color: var(--muted);
+  background: var(--surface);
+  border-radius: 8px;
+}
+
+.status {
+  min-height: 1.7em;
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.status.error {
+  color: var(--danger);
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* 種類のラベル：色だけでなく文字でも区別する */
+.kind {
+  display: inline-block;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.6;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+}
+
+.kind-memo {
+  color: #4a4f57;
+}
+.kind-question {
+  color: #0b6b52;
+}
+.kind-abstract {
+  color: #5b34b0;
+}
+.kind-seed {
+  color: #8a4b00;
+}
+
+@media (prefers-color-scheme: dark) {
+  .kind-memo {
+    color: #c4c8cf;
+  }
+  .kind-question {
+    color: #6fe0c0;
+  }
+  .kind-abstract {
+    color: #c6b0ff;
+  }
+  .kind-seed {
+    color: #ffc46b;
+  }
+}
+
+/* ---------- ホーム ---------- */
+
+.composer-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-weight: 700;
+}
+
+.composer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.memo-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.memo-card {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.75rem 0.9rem;
+  color: var(--fg);
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.memo-card:hover {
+  border-color: var(--primary);
+}
+
+.memo-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.memo-card-text {
+  display: -webkit-box;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.memo-card-foot {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* ---------- メモ詳細 ---------- */
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 0.75rem;
+}
+
+.memo-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.memo-detail-text {
+  margin: 0.75rem 0 0;
+  font-size: 1.1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- エラー ---------- */
+
+.error-panel {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 1rem;
 }
