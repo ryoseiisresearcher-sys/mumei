@@ -22,6 +22,10 @@ export function useCorpus(): Corpus | undefined {
   const links = useLiveQuery(listAllLinks)
   const vectors = useMemo(() => (memos ? buildVectors(memos) : undefined), [memos])
   const memosById = useMemo(() => new Map((memos ?? []).map((m) => [m.id, m])), [memos])
-  if (!memos || !links || !vectors) return undefined
-  return { memos, memosById, links, vectors }
+  // データが変わったときだけ新しいオブジェクトにする（描き直しのたびに変わると、
+  // これを使う側の useMemo / useEffect が毎回やり直しになり、マップが作り直されてしまう）
+  return useMemo(
+    () => (memos && links && vectors ? { memos, memosById, links, vectors } : undefined),
+    [memos, memosById, links, vectors],
+  )
 }

@@ -899,6 +899,168 @@ input[type='file'] {
   text-decoration: none;
 }
 
+/* ---------- つながりマップ ---------- */
+
+.map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+
+.check-label input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--primary);
+}
+
+.map-canvas {
+  width: 100%;
+  height: min(65vh, 560px);
+  min-height: 320px;
+  margin-top: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  /* 地図の中でのスクロール・拡大はマップに任せる */
+  touch-action: none;
+}
+
+.edge-info {
+  margin-top: 0.75rem;
+}
+
+.edge-info p {
+  margin: 0.2rem 0;
+}
+
+.map-legend {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  font-size: 0.85rem;
+}
+
+.map-legend ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.map-text-list {
+  margin-top: 1rem;
+}
+
+.map-text-list summary {
+  min-height: 44px;
+  padding: 0.6rem 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.map-text-list ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+/* ---------- 初回の説明 ---------- */
+
+.onboarding-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  overflow-y: auto;
+  background: rgb(0 0 0 / 0.5);
+}
+
+.onboarding {
+  width: min(28rem, 100%);
+  padding: 1.25rem 1.25rem 1rem;
+  text-align: center;
+  background: var(--bg);
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.3);
+}
+
+.onboarding h2 {
+  margin: 0.5rem 0;
+  font-size: 1.2rem;
+}
+
+.onboarding h2:focus {
+  outline: none;
+}
+
+.onboarding p {
+  text-align: left;
+}
+
+.onboarding-step {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-align: center !important;
+}
+
+.onboarding-figure {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  margin: 0.5rem auto 0;
+}
+
+.onboarding-dots {
+  display: flex;
+  justify-content: center;
+  gap: 0.4rem;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.onboarding-dots span {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--border);
+  border-radius: 50%;
+}
+
+.onboarding-dots span.is-current {
+  background: var(--primary);
+}
+
+.onboarding-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.onboarding-skip {
+  margin-left: auto;
+}
+
 /* ---------- エラー ---------- */
 
 .error-panel {

@@ -15,6 +15,7 @@ import {
 import { db } from '../db/db'
 import { downloadText, timestampForFile } from '../download'
 import { formatDateTime } from '../format'
+import { openOnboarding } from '../onboarding'
 
 const PREVIEW_COUNT = 3
 
@@ -355,11 +356,26 @@ function AboutData() {
   )
 }
 
+function HowToUse() {
+  return (
+    <section className="settings-section" aria-labelledby="how-to-heading">
+      <h2 id="how-to-heading">使い方</h2>
+      <p className="hint">はじめに出た説明（3つの操作など）を、もう一度見られます。</p>
+      <div className="button-row">
+        <button type="button" className="btn" onClick={openOnboarding}>
+          使い方をもう一度見る
+        </button>
+      </div>
+    </section>
+  )
+}
+
 export function SettingsPage() {
   const memoCount = useLiveQuery(() => db.memos.count()) ?? 0
   return (
     <>
       <h1>設定</h1>
+      <HowToUse />
       <AboutData />
       <PasteImport />
       <FileImport />

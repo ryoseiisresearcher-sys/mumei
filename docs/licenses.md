@@ -9,6 +9,7 @@
 | React / React DOM | 画面 | MIT |
 | Dexie | IndexedDB への保存 | Apache-2.0 |
 | dexie-react-hooks | 保存データの変化を画面に反映 | Apache-2.0 |
+| Cytoscape.js | つながりマップの描画 | MIT |
 
 ## 開発にだけ使うもの
 

@@ -1,14 +1,18 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BottomNav } from './components/BottomNav'
+import { Onboarding } from './components/Onboarding'
 import { APP_NAME } from './config'
+import { useOnboardingOpen } from './onboarding'
 import { AbstractPage } from './pages/AbstractPage'
 import { HomePage } from './pages/HomePage'
 import { MemoDetailPage } from './pages/MemoDetailPage'
-import { PlaceholderPage } from './pages/PlaceholderPage'
 import { SeedsPage } from './pages/SeedsPage'
 import { SettingsPage } from './pages/SettingsPage'
 import { StructurePage } from './pages/StructurePage'
 import { hrefFor, useRoute, type Route } from './router'
+
+// マップのライブラリ（Cytoscape.js）は大きいので、マップを開いたときだけ読み込む
+const MapPage = lazy(() => import('./pages/MapPage'))
 
 function Page({ route }: { route: Route }) {
   switch (route.name) {
@@ -23,7 +27,11 @@ function Page({ route }: { route: Route }) {
     case 'seeds':
       return <SeedsPage />
     case 'map':
-      return <PlaceholderPage title="つながりマップ" />
+      return (
+        <Suspense fallback={<p className="muted">マップを読み込み中…</p>}>
+          <MapPage />
+        </Suspense>
+      )
     case 'settings':
       return <SettingsPage />
     case 'notFound':
@@ -40,6 +48,7 @@ function Page({ route }: { route: Route }) {
 
 function App() {
   const route = useRoute()
+  const onboardingOpen = useOnboardingOpen()
 
   useEffect(() => {
     document.title = APP_NAME
@@ -53,15 +62,18 @@ function App() {
 
   return (
     <div className="layout">
-      <header className="app-header">
-        <a className="app-title" href={hrefFor({ name: 'home' })}>
-          {APP_NAME}
-        </a>
-      </header>
-      <main className="app-main">
-        <Page route={route} />
-      </main>
-      <BottomNav current={route} />
+      <div className="layout-body" inert={onboardingOpen}>
+        <header className="app-header">
+          <a className="app-title" href={hrefFor({ name: 'home' })}>
+            {APP_NAME}
+          </a>
+        </header>
+        <main className="app-main">
+          <Page route={route} />
+        </main>
+        <BottomNav current={route} />
+      </div>
+      {onboardingOpen && <Onboarding />}
     </div>
   )
 }
