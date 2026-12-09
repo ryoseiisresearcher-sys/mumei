@@ -1,9 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type KeyboardEvent } from 'react'
 import { KindLabel } from '../components/KindLabel'
+import { LinkList } from '../components/LinkList'
+import { ManualConnect } from '../components/ManualConnect'
+import { RelatedCandidates } from '../components/RelatedCandidates'
 import { deleteMemo, getMemo, updateMemoText } from '../db/memos'
 import type { Memo } from '../db/types'
 import { formatDateTime } from '../format'
+import { useCorpus } from '../hooks/useCorpus'
 import { hrefFor, navigate } from '../router'
 
 function BackLink() {
@@ -14,7 +18,14 @@ function BackLink() {
   )
 }
 
-function MemoEditor({ memo, onDone }: { memo: Memo; onDone: () => void }) {
+function MemoEditor({
+  memo,
+  onDone,
+}: {
+  memo: Memo
+  /** 保存したときは保存後のメモ、やめたときは null */
+  onDone: (saved: Memo | null) => void
+}) {
   const [draft, setDraft] = useState(memo.text)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -24,8 +35,7 @@ function MemoEditor({ memo, onDone }: { memo: Memo; onDone: () => void }) {
     if (!canSave) return
     setSaving(true)
     try {
-      await updateMemoText(memo.id, draft)
-      onDone()
+      onDone(await updateMemoText(memo.id, draft))
     } catch {
       setError('保存できませんでした。もう一度試してください。')
       setSaving(false)
@@ -38,7 +48,7 @@ function MemoEditor({ memo, onDone }: { memo: Memo; onDone: () => void }) {
       e.preventDefault()
       void save()
     }
-    if (e.key === 'Escape') onDone()
+    if (e.key === 'Escape') onDone(null)
   }
 
   return (
@@ -63,7 +73,7 @@ function MemoEditor({ memo, onDone }: { memo: Memo; onDone: () => void }) {
         <button type="submit" className="btn btn-primary" disabled={!canSave}>
           保存する
         </button>
-        <button type="button" className="btn" onClick={onDone}>
+        <button type="button" className="btn" onClick={() => onDone(null)}>
           やめる
         </button>
       </div>
@@ -77,9 +87,14 @@ function MemoEditor({ memo, onDone }: { memo: Memo; onDone: () => void }) {
 }
 
 export function MemoDetailPage({ id }: { id: string }) {
-  const memo = useLiveQuery(() => getMemo(id), [id])
+  const liveMemo = useLiveQuery(() => getMemo(id), [id])
+  const corpus = useCorpus()
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  // 保存直後は読み直しが一瞬遅れて古い本文が見えるため、保存した内容を先に表示する
+  const [justSaved, setJustSaved] = useState<Memo | null>(null)
+  const memo =
+    liveMemo && justSaved && justSaved.updatedAt > liveMemo.updatedAt ? justSaved : liveMemo
 
   if (memo === undefined || deleting) return <p className="muted">読み込み中…</p>
 
@@ -123,7 +138,13 @@ export function MemoDetailPage({ id }: { id: string }) {
         </header>
         <h1 className="visually-hidden">メモの詳細</h1>
         {editing ? (
-          <MemoEditor memo={memo} onDone={() => setEditing(false)} />
+          <MemoEditor
+            memo={memo}
+            onDone={(saved) => {
+              if (saved) setJustSaved(saved)
+              setEditing(false)
+            }}
+          />
         ) : (
           <>
             <p className="memo-detail-text">{memo.text}</p>
@@ -143,8 +164,27 @@ export function MemoDetailPage({ id }: { id: string }) {
         <h2 id="links-heading" className="section-heading">
           つながり
         </h2>
-        <p className="empty">まだつながりはありません。</p>
+        {corpus ? (
+          <>
+            <LinkList memoId={id} links={corpus.links} memosById={corpus.memosById} />
+            <div className="manual-connect-wrap">
+              <ManualConnect memoId={id} corpus={corpus} />
+            </div>
+          </>
+        ) : (
+          <p className="muted">読み込み中…</p>
+        )}
       </section>
+
+      {corpus && (
+        <RelatedCandidates
+          memoId={id}
+          corpus={corpus}
+          headingId="candidates-heading"
+          heading="似ているメモ（候補）"
+          emptyText="今のところ、似ているメモは見つかっていません。"
+        />
+      )}
     </>
   )
 }

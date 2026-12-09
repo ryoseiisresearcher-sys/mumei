@@ -341,6 +341,196 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+/* ---------- 入力欄（1行） ---------- */
+
+input[type='text'],
+input[type='search'] {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.btn-small {
+  min-height: 36px;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+/* ---------- 似ているメモの候補 ---------- */
+
+.just-saved {
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.9rem 0.5rem;
+  border: 2px solid var(--primary);
+  border-radius: 12px;
+}
+
+.just-saved .section-heading {
+  margin-top: 0.75rem;
+}
+
+.candidate-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.candidate {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+}
+
+.candidate-body {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.candidate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ---------- つながり（線の種類は色と線の形の両方で区別する） ---------- */
+
+.link-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link-item {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--surface);
+  border-left: 4px solid var(--link-color);
+  border-radius: 0 10px 10px 0;
+}
+
+.link-related {
+  --link-color: #1d4ed8;
+  border-left-style: solid;
+}
+.link-concretize {
+  --link-color: #0b6b52;
+  border-left-style: dashed;
+}
+.link-abstract {
+  --link-color: #5b34b0;
+  border-left-style: dotted;
+  border-left-width: 5px;
+}
+.link-structure {
+  --link-color: #8a4b00;
+  border-left-style: double;
+  border-left-width: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .link-related {
+    --link-color: #93b4ff;
+  }
+  .link-concretize {
+    --link-color: #6fe0c0;
+  }
+  .link-abstract {
+    --link-color: #c6b0ff;
+  }
+  .link-structure {
+    --link-color: #ffc46b;
+  }
+}
+
+.link-role {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.link-other {
+  color: var(--fg);
+  text-decoration: none;
+}
+
+.link-other:hover .memo-card-text {
+  text-decoration: underline;
+}
+
+.link-reason {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.link-item .button-row {
+  margin-top: 0.25rem;
+}
+
+.reason-editor label,
+.manual-connect label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* ---------- 手動でつなぐ ---------- */
+
+.manual-connect-wrap {
+  margin-top: 0.75rem;
+}
+
+.connect-results {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.connect-result {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  color: var(--fg);
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.connect-result:hover {
+  border-color: var(--primary);
+}
+
+.connect-result .memo-card-text,
+.link-other .memo-card-text {
+  display: inline;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+}
+
 /* ---------- エラー ---------- */
 
 .error-panel {

@@ -1,11 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type KeyboardEvent } from 'react'
 import { KindLabel } from '../components/KindLabel'
-import { countAcceptedLinks, createMemo, listMemos } from '../db/memos'
+import { RelatedCandidates } from '../components/RelatedCandidates'
+import { countAcceptedLinks, createMemo, getMemo, listMemos } from '../db/memos'
 import { formatDateTime } from '../format'
+import { useCorpus } from '../hooks/useCorpus'
 import { hrefFor } from '../router'
 
-function MemoComposer() {
+function MemoComposer({ onSaved }: { onSaved: (memoId: string) => void }) {
   const [text, setText] = useState('')
   const [saving, setSaving] = useState(false)
   const [status, setStatus] = useState('')
@@ -15,9 +17,10 @@ function MemoComposer() {
     if (!canSave) return
     setSaving(true)
     try {
-      await createMemo(text)
+      const memo = await createMemo(text)
       setText('')
       setStatus('保存しました')
+      onSaved(memo.id)
     } catch {
       setStatus('保存できませんでした。もう一度試してください。')
     } finally {
@@ -102,11 +105,37 @@ function MemoList() {
   )
 }
 
+/** 保存した直後のメモに似ている過去メモ。見返さなくても、関係しそうな古いメモが戻ってくる */
+function JustSavedCandidates({ memoId, onClose }: { memoId: string; onClose: () => void }) {
+  const memo = useLiveQuery(() => getMemo(memoId), [memoId])
+  const corpus = useCorpus()
+  if (!memo || !corpus) return null
+  return (
+    <div className="just-saved">
+      <RelatedCandidates
+        memoId={memoId}
+        corpus={corpus}
+        headingId="just-saved-heading"
+        heading={`「${memo.text.length > 20 ? memo.text.slice(0, 20) + '…' : memo.text}」に似ているメモ`}
+        onClose={onClose}
+      />
+    </div>
+  )
+}
+
 export function HomePage() {
+  const [justSavedId, setJustSavedId] = useState<string | null>(null)
   return (
     <>
       <h1 className="visually-hidden">メモ一覧</h1>
-      <MemoComposer />
+      <MemoComposer onSaved={setJustSavedId} />
+      {justSavedId && (
+        <JustSavedCandidates
+          key={justSavedId}
+          memoId={justSavedId}
+          onClose={() => setJustSavedId(null)}
+        />
+      )}
       <MemoList />
     </>
   )
