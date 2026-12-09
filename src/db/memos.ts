@@ -26,10 +26,13 @@ export interface CreateMemoOptions {
   kind?: MemoKind
   source?: MemoSource
   seed?: SeedDetail
+  /** 作成日時（まとめて作るときに順番をそろえるため）。省略すると今 */
+  at?: Date
 }
 
-export async function createMemo(text: string, options: CreateMemoOptions = {}): Promise<Memo> {
-  const now = new Date().toISOString()
+/** 保存はせず、メモの形だけ作る（ほかの処理とまとめて保存するときに使う） */
+export function buildMemo(text: string, options: CreateMemoOptions = {}): Memo {
+  const now = (options.at ?? new Date()).toISOString()
   const memo: Memo = {
     id: crypto.randomUUID(),
     text: normalizeText(text),
@@ -39,6 +42,11 @@ export async function createMemo(text: string, options: CreateMemoOptions = {}):
     updatedAt: now,
   }
   if (options.seed) memo.seed = options.seed
+  return memo
+}
+
+export async function createMemo(text: string, options: CreateMemoOptions = {}): Promise<Memo> {
+  const memo = buildMemo(text, options)
   await db.memos.add(memo)
   return memo
 }

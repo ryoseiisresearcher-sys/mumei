@@ -8,7 +8,10 @@ const ITEMS: { route: Route; label: string }[] = [
 ]
 
 function isActive(item: Route, current: Route): boolean {
-  if (item.name === 'home') return current.name === 'home' || current.name === 'memo'
+  if (item.name === 'home') {
+    return ['home', 'memo', 'abstract'].includes(current.name)
+  }
+  if (item.name === 'seeds') return current.name === 'seeds' || current.name === 'structure'
   return item.name === current.name
 }
 

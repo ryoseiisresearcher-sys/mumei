@@ -3,9 +3,10 @@ import { useState, type KeyboardEvent } from 'react'
 import { KindLabel } from '../components/KindLabel'
 import { RelatedCandidates } from '../components/RelatedCandidates'
 import { countAcceptedLinks, createMemo, getMemo, listMemos } from '../db/memos'
+import type { Memo } from '../db/types'
 import { formatDateTime } from '../format'
 import { useCorpus } from '../hooks/useCorpus'
-import { hrefFor } from '../router'
+import { hrefFor, navigate } from '../router'
 
 function MemoComposer({ onSaved }: { onSaved: (memoId: string) => void }) {
   const [text, setText] = useState('')
@@ -72,35 +73,112 @@ function MemoComposer({ onSaved }: { onSaved: (memoId: string) => void }) {
   )
 }
 
+function MemoCardContent({ memo, linkCount }: { memo: Memo; linkCount: number }) {
+  return (
+    <>
+      <span className="memo-card-meta">
+        <KindLabel kind={memo.kind} />
+        <time dateTime={memo.createdAt}>{formatDateTime(memo.createdAt)}</time>
+      </span>
+      <span className="memo-card-text">{memo.text}</span>
+      <span className="memo-card-foot">つながり {linkCount}件</span>
+    </>
+  )
+}
+
+/** 選択モードのときに下に出る操作のバー（抽象化は2つ以上、構造化は1つ以上） */
+function SelectionBar({ selected, onCancel }: { selected: string[]; onCancel: () => void }) {
+  return (
+    <div className="selection-bar" role="region" aria-label="選んだメモの操作">
+      <span className="selection-count" aria-live="polite">
+        {selected.length}件選択中
+      </span>
+      <div className="selection-actions">
+        <button
+          type="button"
+          className="btn btn-op btn-abstract"
+          disabled={selected.length < 2}
+          onClick={() => navigate({ name: 'abstract', ids: selected })}
+        >
+          まとめる（抽象化）
+        </button>
+        <button
+          type="button"
+          className="btn btn-op btn-structure"
+          disabled={selected.length < 1}
+          onClick={() => navigate({ name: 'structure', ids: selected })}
+        >
+          作品のタネにする（構造化）
+        </button>
+        <button type="button" className="btn btn-small" onClick={onCancel}>
+          やめる
+        </button>
+      </div>
+      {selected.length < 2 && <p className="hint">まとめる（抽象化）は2つ以上選ぶと押せます。</p>}
+    </div>
+  )
+}
+
 function MemoList() {
   const memos = useLiveQuery(listMemos)
   const counts = useLiveQuery(countAcceptedLinks)
+  const [selecting, setSelecting] = useState(false)
+  const [selected, setSelected] = useState<string[]>([])
 
   if (memos === undefined) return <p className="muted">読み込み中…</p>
 
+  function toggle(id: string) {
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
+  }
+
+  function stopSelecting() {
+    setSelecting(false)
+    setSelected([])
+  }
+
   return (
     <section aria-labelledby="memo-list-heading">
-      <h2 id="memo-list-heading" className="section-heading">
-        メモ（{memos.length}件）
-      </h2>
+      <div className="list-header">
+        <h2 id="memo-list-heading" className="section-heading">
+          メモ（{memos.length}件）
+        </h2>
+        {memos.length > 0 && !selecting && (
+          <button type="button" className="btn btn-small" onClick={() => setSelecting(true)}>
+            選ぶ
+          </button>
+        )}
+      </div>
+      {selecting && (
+        <p className="hint">まとめたいメモ・作品のタネにしたいメモを選んでください。</p>
+      )}
       {memos.length === 0 ? (
         <p className="empty">まだメモがありません。思いついたことを、まずは1つ書いてみよう。</p>
       ) : (
         <ul className="memo-list">
           {memos.map((memo) => (
             <li key={memo.id}>
-              <a className="memo-card" href={hrefFor({ name: 'memo', id: memo.id })}>
-                <span className="memo-card-meta">
-                  <KindLabel kind={memo.kind} />
-                  <time dateTime={memo.createdAt}>{formatDateTime(memo.createdAt)}</time>
-                </span>
-                <span className="memo-card-text">{memo.text}</span>
-                <span className="memo-card-foot">つながり {counts?.get(memo.id) ?? 0}件</span>
-              </a>
+              {selecting ? (
+                <label
+                  className={`memo-card selectable${selected.includes(memo.id) ? ' is-selected' : ''}`}
+                >
+                  <input
+                    type="checkbox"
+                    className="select-check"
+                    checked={selected.includes(memo.id)}
+                    onChange={() => toggle(memo.id)}
+                  />
+                  <MemoCardContent memo={memo} linkCount={counts?.get(memo.id) ?? 0} />
+                </label>
+              ) : (
+                <a className="memo-card" href={hrefFor({ name: 'memo', id: memo.id })}>
+                  <MemoCardContent memo={memo} linkCount={counts?.get(memo.id) ?? 0} />
+                </a>
+              )}
             </li>
           ))}
         </ul>
       )}
+      {selecting && <SelectionBar selected={selected} onCancel={stopSelecting} />}
     </section>
   )
 }

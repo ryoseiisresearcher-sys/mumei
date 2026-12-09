@@ -1,13 +1,17 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type KeyboardEvent } from 'react'
+import { ConcretizePanel } from '../components/ConcretizePanel'
 import { KindLabel } from '../components/KindLabel'
 import { LinkList } from '../components/LinkList'
 import { ManualConnect } from '../components/ManualConnect'
 import { RelatedCandidates } from '../components/RelatedCandidates'
+import { SeedFields } from '../components/SeedFields'
+import { SeedSummary } from '../components/SeedSummary'
 import { deleteMemo, getMemo, updateMemoText } from '../db/memos'
+import { updateSeed, type SeedInput } from '../db/operations'
 import type { Memo } from '../db/types'
 import { formatDateTime } from '../format'
-import { useCorpus } from '../hooks/useCorpus'
+import { useCorpus, type Corpus } from '../hooks/useCorpus'
 import { hrefFor, navigate } from '../router'
 
 function BackLink() {
@@ -86,6 +90,65 @@ function MemoEditor({
   )
 }
 
+function SeedEditor({ memo, onDone }: { memo: Memo; onDone: (saved: Memo | null) => void }) {
+  const [value, setValue] = useState<SeedInput>({
+    idea: memo.text,
+    problem: memo.seed?.problem ?? '',
+    tech: memo.seed?.tech ?? '',
+    firstStep: memo.seed?.firstStep ?? '',
+  })
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+  const canSave = value.idea.trim() !== '' && !saving
+
+  async function save() {
+    if (!canSave) return
+    setSaving(true)
+    try {
+      onDone(await updateSeed(memo.id, value))
+    } catch {
+      setError('保存できませんでした。もう一度試してください。')
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        void save()
+      }}
+    >
+      <SeedFields value={value} onChange={setValue} idPrefix="edit-seed" />
+      <div className="button-row">
+        <button type="submit" className="btn btn-primary" disabled={!canSave}>
+          保存する
+        </button>
+        <button type="button" className="btn" onClick={() => onDone(null)}>
+          やめる
+        </button>
+      </div>
+      {error && (
+        <p className="status error" role="alert">
+          {error}
+        </p>
+      )}
+    </form>
+  )
+}
+
+/** 採用済みの線でつながっているメモの id */
+function linkedIds(memoId: string, corpus: Corpus | undefined): string[] {
+  if (!corpus) return []
+  const ids = new Set<string>()
+  for (const l of corpus.links) {
+    if (l.status !== 'accepted') continue
+    if (l.fromId === memoId) ids.add(l.toId)
+    if (l.toId === memoId) ids.add(l.fromId)
+  }
+  return [...ids]
+}
+
 export function MemoDetailPage({ id }: { id: string }) {
   const liveMemo = useLiveQuery(() => getMemo(id), [id])
   const corpus = useCorpus()
@@ -138,16 +201,28 @@ export function MemoDetailPage({ id }: { id: string }) {
         </header>
         <h1 className="visually-hidden">メモの詳細</h1>
         {editing ? (
-          <MemoEditor
-            memo={memo}
-            onDone={(saved) => {
-              if (saved) setJustSaved(saved)
-              setEditing(false)
-            }}
-          />
+          memo.kind === 'seed' ? (
+            <SeedEditor
+              memo={memo}
+              onDone={(saved) => {
+                if (saved) setJustSaved(saved)
+                setEditing(false)
+              }}
+            />
+          ) : (
+            <MemoEditor
+              memo={memo}
+              onDone={(saved) => {
+                if (saved) setJustSaved(saved)
+                setEditing(false)
+              }}
+            />
+          )
         ) : (
           <>
+            {memo.kind === 'seed' && <p className="link-role seed-idea-label">作品案</p>}
             <p className="memo-detail-text">{memo.text}</p>
+            {memo.kind === 'seed' && <SeedSummary memo={memo} />}
             <div className="button-row">
               <button type="button" className="btn" onClick={() => setEditing(true)}>
                 編集する
@@ -159,6 +234,23 @@ export function MemoDetailPage({ id }: { id: string }) {
           </>
         )}
       </article>
+
+      <section aria-labelledby="ops-heading">
+        <h2 id="ops-heading" className="section-heading">
+          広げる・組み立てる
+        </h2>
+        <div className="ops">
+          <ConcretizePanel key={memo.id} parent={memo} />
+          <button
+            type="button"
+            className="btn btn-op btn-structure"
+            onClick={() => navigate({ name: 'structure', ids: [id, ...linkedIds(id, corpus)] })}
+          >
+            作品のタネにする（構造化）
+          </button>
+        </div>
+        <p className="hint">複数のメモをまとめる（抽象化）は、ホームの「選ぶ」からできます。</p>
+      </section>
 
       <section aria-labelledby="links-heading">
         <h2 id="links-heading" className="section-heading">

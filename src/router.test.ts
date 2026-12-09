@@ -14,6 +14,12 @@ describe('parseHash', () => {
     ['#/memo/a/b', { name: 'notFound' }],
     ['#/unknown', { name: 'notFound' }],
     ['#/memo/%E0%A4%A', { name: 'notFound' }],
+    ['#/memo/a,b', { name: 'notFound' }],
+    ['#/abstract/a,b', { name: 'abstract', ids: ['a', 'b'] }],
+    ['#/abstract', { name: 'abstract', ids: [] }],
+    ['#/structure/a', { name: 'structure', ids: ['a'] }],
+    ['#/structure/a,,b', { name: 'notFound' }],
+    ['#/structure/%E0%A4%A', { name: 'notFound' }],
   ] as [string, Route][])('%s', (hash, expected) => {
     expect(parseHash(hash)).toEqual(expected)
   })
@@ -27,6 +33,9 @@ describe('hrefFor', () => {
     { name: 'settings' },
     { name: 'memo', id: '3f2a-uuid' },
     { name: 'memo', id: 'スラッシュ/や#を含む' },
+    { name: 'abstract', ids: ['a', 'b'] },
+    { name: 'abstract', ids: [] },
+    { name: 'structure', ids: ['カンマ,を含む', 'x'] },
   ] as Route[])('parseHash で元に戻る: %o', (route) => {
     expect(parseHash(hrefFor(route))).toEqual(route)
   })

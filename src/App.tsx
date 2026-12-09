@@ -1,9 +1,12 @@
 import { useEffect } from 'react'
 import { BottomNav } from './components/BottomNav'
 import { APP_NAME } from './config'
+import { AbstractPage } from './pages/AbstractPage'
 import { HomePage } from './pages/HomePage'
 import { MemoDetailPage } from './pages/MemoDetailPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
+import { SeedsPage } from './pages/SeedsPage'
+import { StructurePage } from './pages/StructurePage'
 import { hrefFor, useRoute, type Route } from './router'
 
 function Page({ route }: { route: Route }) {
@@ -12,8 +15,12 @@ function Page({ route }: { route: Route }) {
       return <HomePage />
     case 'memo':
       return <MemoDetailPage key={route.id} id={route.id} />
+    case 'abstract':
+      return <AbstractPage key={hrefFor(route)} initialIds={route.ids} />
+    case 'structure':
+      return <StructurePage key={hrefFor(route)} initialIds={route.ids} />
     case 'seeds':
-      return <PlaceholderPage title="作品のタネ" />
+      return <SeedsPage />
     case 'map':
       return <PlaceholderPage title="つながりマップ" />
     case 'settings':

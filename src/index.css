@@ -372,6 +372,11 @@ input[type='search'] {
   border-radius: 12px;
 }
 
+/* 候補がないときは枠ごと出さない */
+.just-saved:empty {
+  display: none;
+}
+
 .just-saved .section-heading {
   margin-top: 0.75rem;
 }
@@ -529,6 +534,280 @@ input[type='search'] {
   display: inline;
   -webkit-line-clamp: unset;
   line-clamp: unset;
+}
+
+/* ---------- 3つの操作（具体化・抽象化・構造化） ---------- */
+
+.page-intro {
+  color: var(--muted);
+}
+
+.ops {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+}
+
+.btn-op {
+  font-weight: 700;
+  border-width: 2px;
+}
+
+.btn-concretize {
+  color: #0b6b52;
+  border-color: #0b6b52;
+  border-style: dashed;
+}
+.btn-abstract {
+  color: #5b34b0;
+  border-color: #5b34b0;
+  border-style: dotted;
+}
+.btn-structure {
+  color: #8a4b00;
+  border-color: #8a4b00;
+  border-style: double;
+  border-width: 4px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .btn-concretize {
+    color: #6fe0c0;
+    border-color: #6fe0c0;
+  }
+  .btn-abstract {
+    color: #c6b0ff;
+    border-color: #c6b0ff;
+  }
+  .btn-structure {
+    color: #ffc46b;
+    border-color: #ffc46b;
+  }
+}
+
+.op-panel {
+  width: 100%;
+  padding: 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.op-panel-label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 700;
+}
+
+.hints {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.chip {
+  min-height: 36px;
+  padding: 0.2rem 0.75rem;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--primary);
+}
+
+.created-list {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.op-layout {
+  display: grid;
+  gap: 1rem;
+}
+
+/* 広い画面では、選んだメモを横に見ながら書けるようにする */
+@media (min-width: 64rem) {
+  .op-layout {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    width: min(60rem, calc(100vw - 2rem));
+    margin-left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+.selected-memos .section-heading {
+  margin-top: 0.5rem;
+}
+
+.selected-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.selected-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.selected-item .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.selected-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.seed-fields {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+}
+
+/* ---------- 選択モード ---------- */
+
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.memo-card.selectable {
+  position: relative;
+  padding-left: 2.75rem;
+  cursor: pointer;
+}
+
+.memo-card.is-selected {
+  border: 2px solid var(--primary);
+}
+
+.select-check {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.selection-bar {
+  position: sticky;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 0.5rem);
+  z-index: 5;
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: var(--bg);
+  border: 2px solid var(--primary);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+}
+
+.selection-count {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.selection-bar .hint {
+  margin: 0.4rem 0 0;
+}
+
+/* ---------- 作品のタネ ---------- */
+
+.seed-idea-label {
+  margin: 0.75rem 0 0;
+}
+
+.seed-summary {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+}
+
+.seed-summary dt {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.seed-summary dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.seed-list {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seed-card {
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 6px double #8a4b00;
+  border-radius: 10px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .seed-card {
+    border-top-color: #ffc46b;
+  }
+}
+
+.seed-card-title {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.seed-card-date {
+  margin: 0.1rem 0 0;
+  font-size: 0.8rem;
+}
+
+.seed-sources {
+  margin-top: 0.75rem;
+}
+
+.seed-sources ul {
+  margin: 0.2rem 0 0;
+  padding-left: 1.25rem;
 }
 
 /* ---------- エラー ---------- */

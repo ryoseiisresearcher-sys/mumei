@@ -1,15 +1,32 @@
 import { useSyncExternalStore } from 'react'
 
 // 画面の切り替えは URL の # 以降で行う（GitHub Pages で再読み込みしても 404 にならないため）。
-// 例：#/  #/memo/<id>  #/seeds  #/map  #/settings
+// 例：#/  #/memo/<id>  #/abstract/<id>,<id>  #/structure/<id>,<id>  #/seeds  #/map  #/settings
 
 export type Route =
   | { name: 'home' }
   | { name: 'memo'; id: string }
+  | { name: 'abstract'; ids: string[] }
+  | { name: 'structure'; ids: string[] }
   | { name: 'seeds' }
   | { name: 'map' }
   | { name: 'settings' }
   | { name: 'notFound' }
+
+const NOT_FOUND: Route = { name: 'notFound' }
+
+function decodeIds(segment: string): string[] | null {
+  try {
+    const ids = segment.split(',').map(decodeURIComponent)
+    return ids.every((id) => id !== '') ? ids : null
+  } catch {
+    return null
+  }
+}
+
+function encodeIds(ids: readonly string[]): string {
+  return ids.map(encodeURIComponent).join(',')
+}
 
 export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '').replace(/\/+$/, '')
@@ -19,15 +36,22 @@ export function parseHash(hash: string): Route {
     if (parts[0] === 'seeds') return { name: 'seeds' }
     if (parts[0] === 'map') return { name: 'map' }
     if (parts[0] === 'settings') return { name: 'settings' }
+    // 選ばずに開いた抽象化・構造化の画面（あとからメモを足す）
+    if (parts[0] === 'abstract') return { name: 'abstract', ids: [] }
+    if (parts[0] === 'structure') return { name: 'structure', ids: [] }
   }
-  if (parts.length === 2 && parts[0] === 'memo' && parts[1] !== '') {
-    try {
-      return { name: 'memo', id: decodeURIComponent(parts[1]) }
-    } catch {
-      return { name: 'notFound' }
+  if (parts.length === 2 && parts[1] !== '') {
+    const [head, segment] = parts
+    if (head === 'memo') {
+      const ids = decodeIds(segment)
+      return ids && ids.length === 1 && !segment.includes(',') ? { name: 'memo', id: ids[0] } : NOT_FOUND
+    }
+    if (head === 'abstract' || head === 'structure') {
+      const ids = decodeIds(segment)
+      return ids ? { name: head, ids } : NOT_FOUND
     }
   }
-  return { name: 'notFound' }
+  return NOT_FOUND
 }
 
 export function hrefFor(route: Route): string {
@@ -37,6 +61,11 @@ export function hrefFor(route: Route): string {
       return '#/'
     case 'memo':
       return `#/memo/${encodeURIComponent(route.id)}`
+    case 'abstract':
+    case 'structure':
+      return route.ids.length === 0
+        ? `#/${route.name}`
+        : `#/${route.name}/${encodeIds(route.ids)}`
     case 'seeds':
       return '#/seeds'
     case 'map':
