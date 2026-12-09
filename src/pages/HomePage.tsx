@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState, type KeyboardEvent } from 'react'
 import { KindLabel } from '../components/KindLabel'
 import { RelatedCandidates } from '../components/RelatedCandidates'
+import { insertSample } from '../db/dataOps'
 import { countAcceptedLinks, createMemo, getMemo, listMemos } from '../db/memos'
 import type { Memo } from '../db/types'
 import { formatDateTime } from '../format'
@@ -119,6 +120,36 @@ function SelectionBar({ selected, onCancel }: { selected: string[]; onCancel: ()
   )
 }
 
+/** メモが0件のとき。使い始めでも価値が伝わるよう、サンプルと取り込みへの入口を出す */
+function EmptyState() {
+  const [error, setError] = useState('')
+  return (
+    <div className="empty">
+      <p>まだメモがありません。思いついたことを、まずは1つ書いてみよう。</p>
+      <p>どんなアプリか先に試したいときは、サンプルを入れてみてください。</p>
+      <div className="button-row">
+        <button
+          type="button"
+          className="btn"
+          onClick={() => {
+            insertSample().catch(() => setError('サンプルを入れられませんでした。'))
+          }}
+        >
+          サンプルを入れてみる
+        </button>
+        <a className="btn btn-link" href={hrefFor({ name: 'settings' })}>
+          ほかのメモアプリから取り込む
+        </a>
+      </div>
+      {error && (
+        <p className="status error" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
 function MemoList() {
   const memos = useLiveQuery(listMemos)
   const counts = useLiveQuery(countAcceptedLinks)
@@ -152,7 +183,7 @@ function MemoList() {
         <p className="hint">まとめたいメモ・作品のタネにしたいメモを選んでください。</p>
       )}
       {memos.length === 0 ? (
-        <p className="empty">まだメモがありません。思いついたことを、まずは1つ書いてみよう。</p>
+        <EmptyState />
       ) : (
         <ul className="memo-list">
           {memos.map((memo) => (

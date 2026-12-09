@@ -6,6 +6,7 @@ import { HomePage } from './pages/HomePage'
 import { MemoDetailPage } from './pages/MemoDetailPage'
 import { PlaceholderPage } from './pages/PlaceholderPage'
 import { SeedsPage } from './pages/SeedsPage'
+import { SettingsPage } from './pages/SettingsPage'
 import { StructurePage } from './pages/StructurePage'
 import { hrefFor, useRoute, type Route } from './router'
 
@@ -24,7 +25,7 @@ function Page({ route }: { route: Route }) {
     case 'map':
       return <PlaceholderPage title="つながりマップ" />
     case 'settings':
-      return <PlaceholderPage title="設定" />
+      return <SettingsPage />
     case 'notFound':
       return (
         <>

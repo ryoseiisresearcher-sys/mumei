@@ -810,6 +810,95 @@ input[type='search'] {
   padding-left: 1.25rem;
 }
 
+/* ---------- 設定 ---------- */
+
+.settings-section {
+  margin-top: 1.25rem;
+  padding: 0.9rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.settings-section h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.settings-section > p {
+  margin: 0.25rem 0 0.6rem;
+}
+
+.field-label {
+  display: block;
+  margin: 0.5rem 0 0.3rem;
+  font-weight: 700;
+}
+
+input[type='file'] {
+  display: block;
+  max-width: 100%;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.radio-group legend {
+  margin-bottom: 0.2rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+.radio-group label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+}
+
+.radio-group input {
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--primary);
+}
+
+.import-preview {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--bg);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+.import-preview p {
+  margin: 0.2rem 0;
+}
+
+.import-preview ol {
+  margin: 0.3rem 0;
+  padding-left: 1.5rem;
+}
+
+.import-preview li {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* リンクをボタンの見た目にする */
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
 /* ---------- エラー ---------- */
 
 .error-panel {
